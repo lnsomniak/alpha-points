@@ -1,0 +1,27 @@
+# Environment
+.env
+*.pyc
+__pycache__/
+*.sqlite3-journal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+pyrightconfig.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+*.egg-info/
+dist/
+build/
+venv/
+env/
+
+
+
+# db is for demo (remove this line for production)
+# db.sqlite3
