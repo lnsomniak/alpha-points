@@ -11,15 +11,15 @@ export function Transactions() {
     <>
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">📊 Transaction History</h1>
-        <a href="#/dashboard" className="text-hbsa-gold hover:underline">
+        <a href="#/dashboard" className="text-accent hover:underline">
           ← Back to Dashboard
         </a>
       </div>
 
-      <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+      <div className="bg-surface rounded-xl p-6 border border-line">
         <table className="w-full">
           <thead>
-            <tr className="text-left text-gray-400 border-b border-white/10">
+            <tr className="text-left text-muted border-b border-line">
               <th className="pb-4">Date</th>
               <th className="pb-4">Reason</th>
               <th className="pb-4">Category</th>
@@ -31,16 +31,16 @@ export function Transactions() {
             {transactions.map((txn) => {
               const addedBy = memberById(txn.addedById);
               return (
-                <tr key={txn.id} className="border-b border-white/5">
-                  <td className="py-4 text-gray-400">{formatMonthDayYear(txn.createdAt)}</td>
+                <tr key={txn.id} className="border-b border-line/50">
+                  <td className="py-4 text-muted">{formatMonthDayYear(txn.createdAt)}</td>
                   <td className="py-4">{txn.reason}</td>
                   <td className="py-4">
                     <span className={`px-2 py-1 rounded text-sm ${categoryBadge(txn.category, false)}`}>
                       {CATEGORY_LABEL[txn.category]}
                     </span>
                   </td>
-                  <td className="py-4 text-gray-400">{addedBy ? addedBy.firstName || addedBy.username : "System"}</td>
-                  <td className={`py-4 text-right font-bold ${txn.amount > 0 ? "text-green-400" : "text-red-400"}`}>
+                  <td className="py-4 text-muted">{addedBy ? addedBy.firstName || addedBy.username : "System"}</td>
+                  <td className={`py-4 text-right font-bold ${txn.amount > 0 ? "text-gain" : "text-loss"}`}>
                     {txn.amount > 0 && "+"}
                     {txn.amount}
                   </td>
@@ -51,8 +51,8 @@ export function Transactions() {
         </table>
       </div>
 
-      <div className="mt-6 text-center text-gray-400">
-        Total: <span className="font-bold text-hbsa-gold">{pointsOf(VIEWER)} points</span>
+      <div className="mt-6 text-center text-muted">
+        Total: <span className="font-bold text-accent">{pointsOf(VIEWER)} points</span>
       </div>
     </>
   );

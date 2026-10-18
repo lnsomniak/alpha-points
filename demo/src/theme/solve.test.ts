@@ -1,0 +1,108 @@
+import { converter, wcagContrast } from "culori";
+import { describe, expect, it } from "vitest";
+import type { Palette, ThemeMode } from "../host/theme";
+import { FAMILIAS } from "../data/seed";
+import nexusPalettes from "./nexusPalettes.fixture.json";
+import { ALPFA_DARK } from "./palettes";
+import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone } from "./solve";
+
+// Captured from the Nexus demo's own themeList(): what the portfolio sends when a theme is spread.
+const THEMES = nexusPalettes as { id: string; mode: ThemeMode; palette: Palette }[];
+
+const TEXT = ["--gain", "--loss", "--info", "--violet", "--gold", "--silver", "--bronze", ...FAMILIAS.map((f) => `--familia-${f.id}-text`)];
+const MARKS = [
+  "--gain-mark",
+  "--loss-mark",
+  "--info-mark",
+  "--violet-mark",
+  "--gold-mark",
+  "--silver-mark",
+  "--bronze-mark",
+  ...FAMILIAS.map((f) => `--familia-${f.id}-mark`),
+];
+const BACKDROPS = ["--grad-from", "--grad-via", "--grad-to", "--surface", "--raised", "--raised-2"];
+
+const cases = [
+  ...THEMES.map((t) => ({ name: t.id, theme: { mode: t.mode, palette: t.palette } })),
+  { name: "alpfa dark", theme: { mode: "dark" as const, palette: null } },
+  { name: "alpfa light", theme: { mode: "light" as const, palette: null } },
+];
+
+describe("resolveTheme", () => {
+  it("covers all sixteen Nexus palettes", () => {
+    expect(THEMES).toHaveLength(16);
+    expect(new Set(THEMES.map((t) => t.mode))).toEqual(new Set(["light", "dark"]));
+  });
+
+  it.each(cases)("$name: every toned text colour clears 4.5:1 on every backdrop", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    for (const text of TEXT) {
+      for (const bg of BACKDROPS) {
+        expect(wcagContrast(vars[text]!, vars[bg]!), `${text} on ${bg}`).toBeGreaterThanOrEqual(TEXT_FLOOR);
+      }
+    }
+  });
+
+  it.each(cases)("$name: every toned mark clears 3:1 on every backdrop", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    for (const mark of MARKS) {
+      for (const bg of BACKDROPS) {
+        expect(wcagContrast(vars[mark]!, vars[bg]!), `${mark} on ${bg}`).toBeGreaterThanOrEqual(MARK_FLOOR);
+      }
+    }
+  });
+
+  it.each(cases)("$name: badge text clears 4.5:1 on its own tint", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    for (const name of ["gain", "loss", "info", "violet", "gold"]) {
+      const tint = mix(vars["--raised"]!, vars[`--${name}-mark`]!, 0.2);
+      expect(wcagContrast(vars[`--${name}`]!, tint), `--${name} on its tint`).toBeGreaterThanOrEqual(TEXT_FLOOR);
+    }
+  });
+
+  it("uses the spread palette's six roles as given", () => {
+    const slate = THEMES.find((t) => t.id === "slate")!;
+    const vars = resolveTheme({ mode: "dark", palette: slate.palette });
+    expect(vars["--ground"]).toBe(slate.palette.background);
+    expect(vars["--surface"]).toBe(slate.palette.surface);
+    expect(vars["--accent"]).toBe(slate.palette.accent);
+  });
+
+  it("keeps ALPFA's own dark look: the template gradient and the original colours where they read", () => {
+    const vars = resolveTheme({ mode: "dark", palette: null });
+    expect([vars["--grad-from"], vars["--grad-via"], vars["--grad-to"]]).toEqual(["#1a1a2e", "#16213e", "#0f3460"]);
+    expect(vars["--ground"]).toBe(ALPFA_DARK.background);
+    expect(vars["--familia-3-mark"]).toBe("#00d2be");
+    expect(converter("oklch")(vars["--gain-mark"]!)?.l).toBeCloseTo(0.723, 2);
+  });
+
+  it("tones green to the ground: darker on Paper than on a dark theme", () => {
+    const paper = THEMES.find((t) => t.id === "paper")!;
+    const slate = THEMES.find((t) => t.id === "slate")!;
+    const onPaper = resolveTheme({ mode: "light", palette: paper.palette })["--gain"]!;
+    const onSlate = resolveTheme({ mode: "dark", palette: slate.palette })["--gain"]!;
+    expect(wcagContrast(onPaper, "#000000")).toBeLessThan(wcagContrast(onSlate, "#000000"));
+  });
+});
+
+describe("nexusSolve", () => {
+  it("reproduces Nexus's published Slate and Paper values exactly", () => {
+    expect(nexusSolve("#1E2530", "gain")).toBe("#7fa88a");
+    expect(nexusSolve("#EDE7DA", "gain")).toBe("#3f6b4e");
+    expect(nexusSolve("#1E2530", "loss")).toBe("#c4543a");
+    expect(nexusSolve("#EDE7DA", "loss")).toBe("#9e3b28");
+  });
+});
+
+describe("solveTone", () => {
+  it("leaves a colour that already clears unchanged", () => {
+    expect(solveTone("#ffffff", ["#000000"], TEXT_FLOOR)).toBe("#ffffff");
+  });
+
+  it("darkens on a light ground and lightens on a dark one until it clears", () => {
+    const onLight = solveTone("#ffd700", ["#ffffff"], TEXT_FLOOR);
+    const onDark = solveTone("#5a4500", ["#000000"], TEXT_FLOOR);
+    expect(wcagContrast(onLight, "#ffffff")).toBeGreaterThanOrEqual(TEXT_FLOOR);
+    expect(wcagContrast(onDark, "#000000")).toBeGreaterThanOrEqual(TEXT_FLOOR);
+  });
+});

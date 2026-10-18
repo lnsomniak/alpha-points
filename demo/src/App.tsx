@@ -35,7 +35,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <nav className="bg-black/50 backdrop-blur-sm border-b border-white/10">
+      <nav className="bg-nav backdrop-blur-sm border-b border-line">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <a href="#/" className="flex items-center gap-2">
@@ -43,15 +43,15 @@ export function App() {
               <span className="text-xl font-bold">Alpfa Points</span>
             </a>
             <div className="flex gap-6 items-center">
-              <a href="#/leaderboard" className="hover:text-hbsa-gold transition">
+              <a href="#/leaderboard" className="hover:text-accent transition">
                 Leaderboard
               </a>
-              <a href="#/dashboard" className="hover:text-hbsa-gold transition">
+              <a href="#/dashboard" className="hover:text-accent transition">
                 Dashboard
               </a>
-              <span className="text-gray-400">|</span>
-              <span className="text-gray-300">{VIEWER.firstName || VIEWER.username}</span>
-              <button type="button" className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded transition">
+              <span className="text-muted">|</span>
+              <span className="text-ink-soft">{VIEWER.firstName || VIEWER.username}</span>
+              <button type="button" className="bg-loss-mark text-on-loss hover:opacity-90 px-4 py-2 rounded transition">
                 Logout
               </button>
             </div>
@@ -64,8 +64,8 @@ export function App() {
         {route === "dashboard" && <Dashboard />}
         {route === "transactions" && <Transactions />}
       </main>
-      <footer className="bg-black/30 border-t border-white/10 mt-auto py-6">
-        <div className="max-w-7xl mx-auto px-4 text-center text-gray-400">
+      <footer className="bg-footer border-t border-line mt-auto py-6">
+        <div className="max-w-7xl mx-auto px-4 text-center text-muted">
           <p>🏁 Hispanic Business Student Association | University of Houston</p>
         </div>
       </footer>

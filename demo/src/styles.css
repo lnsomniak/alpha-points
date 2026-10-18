@@ -1,10 +1,50 @@
 @import "tailwindcss";
 
-@theme {
-  --color-hbsa-red: #c8102e;
-  --color-hbsa-gold: #ba8f01;
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-nav: var(--nav);
+  --color-footer: var(--footer);
+  --color-gain: var(--gain);
+  --color-gain-mark: var(--gain-mark);
+  --color-loss: var(--loss);
+  --color-loss-mark: var(--loss-mark);
+  --color-on-loss: var(--on-loss);
+  --color-info: var(--info);
+  --color-info-mark: var(--info-mark);
+  --color-violet: var(--violet);
+  --color-violet-mark: var(--violet-mark);
+  --color-gold: var(--gold);
+  --color-gold-mark: var(--gold-mark);
+  --color-silver: var(--silver);
+  --color-silver-mark: var(--silver-mark);
+  --color-bronze: var(--bronze);
+  --color-bronze-mark: var(--bronze-mark);
+  --color-warn: var(--warn);
+}
+
+html {
+  background: var(--grad-via);
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Opacity, not visibility: visibility is inherited, so `transition-all` children fade it in. */
+html:not(.themed) body {
+  opacity: 0;
 }
 
 .racing-gradient {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 50%, var(--grad-to) 100%);
 }
