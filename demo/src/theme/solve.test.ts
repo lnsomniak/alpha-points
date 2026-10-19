@@ -18,6 +18,7 @@ const MARKS = [
   "--gold-mark",
   "--silver-mark",
   "--bronze-mark",
+  "--focus",
   ...FAMILIAS.map((f) => `--familia-${f.id}-mark`),
 ];
 const BACKDROPS = ["--grad-from", "--grad-via", "--grad-to", "--surface", "--raised", "--raised-2"];
@@ -58,6 +59,12 @@ describe("resolveTheme", () => {
       const tint = mix(vars["--raised"]!, vars[`--${name}-mark`]!, 0.2);
       expect(wcagContrast(vars[`--${name}`]!, tint), `--${name} on its tint`).toBeGreaterThanOrEqual(TEXT_FLOOR);
     }
+  });
+
+  it.each(cases)("$name: button labels clear 4.5:1 on their fills", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    expect(wcagContrast(vars["--on-accent"]!, vars["--accent"]!), "--on-accent").toBeGreaterThanOrEqual(TEXT_FLOOR);
+    expect(wcagContrast(vars["--on-loss"]!, vars["--loss-mark"]!), "--on-loss").toBeGreaterThanOrEqual(TEXT_FLOOR);
   });
 
   it("uses the spread palette's six roles as given", () => {

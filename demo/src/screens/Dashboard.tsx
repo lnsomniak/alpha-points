@@ -15,6 +15,7 @@ import {
 } from "../data/derive";
 import { MEMBERS, RUBRIC, TODAY } from "../data/seed";
 import { TRANSACTIONS } from "../data/transactions";
+import { t } from "../copy";
 import { categoryBadge, familiaMark, familiaText, roleBadge } from "../ui";
 
 export function Dashboard() {
@@ -73,13 +74,19 @@ export function Dashboard() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted">16 weeks ago</span>
-            <div className="flex gap-1 flex-1 justify-center">
+            <div role="group" aria-label={t("streakWeeks")} className="flex gap-1 flex-1 justify-center">
               {streakData.map((week, i) => (
                 <div key={week.weekStart} className="relative group">
                   <div
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${formatMonthDay(week.weekStart)} - ${formatMonthDay(week.weekEnd)}: ${week.isActive ? `+${week.points} pts` : "No activity"}`}
                     className={`w-6 h-6 rounded ${week.isActive ? "bg-gain-mark" : "bg-line"} ${i === streakData.length - 1 && week.isActive ? "ring-2 ring-gain-mark" : ""}`}
                   />
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-raised-2 border border-line rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                  <div
+                    aria-hidden="true"
+                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-raised-2 border border-line rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-10"
+                  >
                     {formatMonthDay(week.weekStart)} - {formatMonthDay(week.weekEnd)}
                     <br />
                     {week.isActive ? (

@@ -131,6 +131,8 @@ export function resolveTheme(theme: ThemeState): ThemeVars {
   };
 
   const markOf = (start: string | Oklch) => solveTone(start, grounds, MARK_FLOOR);
+  const labelOn = (fill: string) =>
+    [p.ink, p.background, "#ffffff", "#000000"].reduce((best, c) => (wcagContrast(c, fill) > wcagContrast(best, fill) ? c : best));
   const textOn = (start: string | Oklch, mark: string) =>
     solveTone(start, [...grounds, mix(raised, mark, 0.2)], TEXT_FLOOR);
 
@@ -149,7 +151,9 @@ export function resolveTheme(theme: ThemeState): ThemeVars {
     "--gain-mark": gainMark,
     "--loss": textOn(lossStart, lossMark),
     "--loss-mark": lossMark,
-    "--on-loss": wcagContrast(p.ink, lossMark) >= wcagContrast(p.background, lossMark) ? p.ink : p.background,
+    "--on-loss": labelOn(lossMark),
+    "--on-accent": labelOn(p.accent),
+    "--focus": markOf(p.accent),
     "--info": textOn(FIXED.info, infoMark),
     "--info-mark": infoMark,
     "--violet": textOn(FIXED.violet, violetMark),

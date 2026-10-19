@@ -17,6 +17,7 @@
   --color-loss: var(--loss);
   --color-loss-mark: var(--loss-mark);
   --color-on-loss: var(--on-loss);
+  --color-on-accent: var(--on-accent);
   --color-info: var(--info);
   --color-info-mark: var(--info-mark);
   --color-violet: var(--violet);
@@ -43,6 +44,11 @@ html {
 /* Opacity, not visibility: visibility is inherited, so `transition-all` children fade it in. */
 html:not(.themed) body {
   opacity: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .racing-gradient {
