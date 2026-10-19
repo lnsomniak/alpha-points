@@ -51,8 +51,8 @@ export function Leaderboard() {
           <h2 className="text-xl font-bold mb-6">🏁 Familia Race</h2>
           <div className="space-y-6">
             {FAMILIA_RANKINGS.map((familia, i) => (
-              <div key={familia.id} className={i === 0 ? "bg-raised-2 p-4 rounded-lg" : ""}>
-                <div className="flex items-center justify-between mb-2">
+              <div key={familia.id} className={i === 0 ? "bg-raised-2 -mx-4 p-4 rounded-lg" : ""}>
+                <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="flex items-center gap-3">
                     <span className="text-xl font-bold">{medal(i + 1)}</span>
                     <div>
