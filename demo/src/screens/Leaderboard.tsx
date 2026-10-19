@@ -26,7 +26,7 @@ export function Leaderboard() {
                   <div className="flex items-center gap-4">
                     <span className="text-xl w-12 text-center font-bold">{medal(position)}</span>
                     <div>
-                      <div className={`font-semibold ${isYou ? "text-accent" : ""}`}>
+                      <div className={`font-semibold ${isYou ? "text-accent-ink" : ""}`}>
                         {fullName(student)} {isYou && <span className="text-sm">(You)</span>}
                       </div>
                       {familia && (

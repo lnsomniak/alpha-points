@@ -2,7 +2,7 @@ import { clampChroma, converter, formatHex, interpolate, wcagContrast } from "cu
 import type { Oklch } from "culori";
 import type { Palette, ThemeState } from "../host/theme";
 import { FAMILIAS } from "../data/seed";
-import { ALPFA_DARK, ALPFA_DARK_GRADIENT, ALPFA_LIGHT } from "./palettes";
+import { ALPFA_DARK, ALPFA_DARK_GRADIENT, ALPFA_LIGHT, ALPFA_LIGHT_GRADIENT } from "./palettes";
 
 const toOklch = converter("oklch");
 const toHsl = converter("hsl");
@@ -108,7 +108,7 @@ export type ThemeVars = Record<string, string>;
 export function resolveTheme(theme: ThemeState): ThemeVars {
   const own = theme.palette === null;
   const p = theme.palette ?? (theme.mode === "dark" ? ALPFA_DARK : ALPFA_LIGHT);
-  const g = own && theme.mode === "dark" ? ALPFA_DARK_GRADIENT : gradientFor(p);
+  const g = own ? (theme.mode === "dark" ? ALPFA_DARK_GRADIENT : ALPFA_LIGHT_GRADIENT) : gradientFor(p);
   const raised = mix(p.surface, p.ink, 0.05);
   const raised2 = mix(p.surface, p.ink, 0.1);
   const grounds = [g.from, g.via, g.to, p.surface, raised, raised2];
@@ -126,8 +126,8 @@ export function resolveTheme(theme: ThemeState): ThemeVars {
     "--grad-from": g.from,
     "--grad-via": g.via,
     "--grad-to": g.to,
-    "--nav": own && theme.mode === "dark" ? "rgb(0 0 0 / 0.5)" : p.surface,
-    "--footer": own && theme.mode === "dark" ? "rgb(0 0 0 / 0.3)" : p.surface,
+    "--nav": own ? (theme.mode === "dark" ? "rgb(0 0 0 / 0.5)" : "rgb(255 255 255 / 0.5)") : p.surface,
+    "--footer": own ? (theme.mode === "dark" ? "rgb(0 0 0 / 0.3)" : "rgb(255 255 255 / 0.3)") : p.surface,
   };
 
   const markOf = (start: string | Oklch) => solveTone(start, grounds, MARK_FLOOR);
@@ -153,6 +153,8 @@ export function resolveTheme(theme: ThemeState): ThemeVars {
     "--loss-mark": lossMark,
     "--on-loss": labelOn(lossMark),
     "--on-accent": labelOn(p.accent),
+    "--accent-ink": textOn(p.accent, p.accent),
+    "--on-gain-mark": labelOn(gainMark),
     "--focus": markOf(p.accent),
     "--info": textOn(FIXED.info, infoMark),
     "--info-mark": infoMark,

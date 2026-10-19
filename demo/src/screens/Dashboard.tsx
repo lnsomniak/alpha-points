@@ -42,7 +42,7 @@ export function Dashboard() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">
-              Welcome back, <span className="text-accent">{user.firstName || user.username}</span>! 🏎️
+              Welcome back, <span className="text-accent-ink">{user.firstName || user.username}</span>! 🏎️
             </h1>
             {familia && (
               <p className="text-muted mt-1">
@@ -81,8 +81,10 @@ export function Dashboard() {
                     tabIndex={0}
                     role="img"
                     aria-label={`${formatMonthDay(week.weekStart)} - ${formatMonthDay(week.weekEnd)}: ${week.isActive ? `+${week.points} pts` : "No activity"}`}
-                    className={`w-6 h-6 rounded ${week.isActive ? "bg-gain-mark" : "bg-line"} ${i === streakData.length - 1 && week.isActive ? "ring-2 ring-gain-mark" : ""}`}
-                  />
+                    className={`w-6 h-6 rounded flex items-center justify-center text-sm font-bold leading-none ${week.isActive ? "bg-gain-mark text-on-gain-mark" : "bg-line"} ${i === streakData.length - 1 && week.isActive ? "ring-2 ring-gain-mark" : ""}`}
+                  >
+                    {week.isActive && <span aria-hidden="true">✓</span>}
+                  </div>
                   <div
                     aria-hidden="true"
                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-raised-2 border border-line rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-10"
@@ -104,7 +106,7 @@ export function Dashboard() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
-            <div className="text-3xl font-bold text-accent">{points}</div>
+            <div className="text-3xl font-bold text-accent-ink">{points}</div>
             <div className="text-muted text-sm mt-1">Total Points</div>
           </div>
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
@@ -138,7 +140,7 @@ export function Dashboard() {
               <span className="text-muted">
                 Progress to {next.emoji} {next.name}
               </span>
-              <span className="text-accent font-bold">{pointsToNext} pts to go</span>
+              <span className="text-accent-ink font-bold">{pointsToNext} pts to go</span>
             </div>
             <div className="h-3 bg-line rounded-full overflow-hidden">
               <div
@@ -186,7 +188,7 @@ export function Dashboard() {
               })}
             </div>
             {transactions.length > 0 && (
-              <a href="#/transactions" className="block mt-4 text-center text-accent hover:underline text-sm">
+              <a href="#/transactions" className="block mt-4 text-center text-accent-ink hover:underline text-sm">
                 View All Transactions →
               </a>
             )}
@@ -209,7 +211,7 @@ export function Dashboard() {
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-muted text-sm w-6">#{i + 1}</span>
-                        <span className={`font-medium ${isYou ? "text-accent" : ""}`}>
+                        <span className={`font-medium ${isYou ? "text-accent-ink" : ""}`}>
                           {fullName(member)} {isYou && <span className="text-xs">(You)</span>}
                         </span>
                       </div>

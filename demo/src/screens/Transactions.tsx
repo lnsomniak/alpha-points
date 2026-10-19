@@ -11,7 +11,7 @@ export function Transactions() {
     <>
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">📊 Transaction History</h1>
-        <a href="#/dashboard" className="text-accent hover:underline">
+        <a href="#/dashboard" className="text-accent-ink hover:underline">
           ← Back to Dashboard
         </a>
       </div>
@@ -52,7 +52,7 @@ export function Transactions() {
       </div>
 
       <div className="mt-6 text-center text-muted">
-        Total: <span className="font-bold text-accent">{pointsOf(VIEWER)} points</span>
+        Total: <span className="font-bold text-accent-ink">{pointsOf(VIEWER)} points</span>
       </div>
     </>
   );

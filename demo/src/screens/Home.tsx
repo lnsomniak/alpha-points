@@ -12,12 +12,12 @@ export function Home() {
     <>
       <div className="text-center mb-12">
         <h1 className="text-5xl font-bold mb-4">
-          🏎️ <span className="text-accent">Alpfa Points</span>
+          🏎️ <span className="text-accent-ink">Alpfa Points</span>
         </h1>
         <p className="text-xl text-ink-soft mb-6">Earn points. Compete with your Familia. Rise to the top.</p>
         <div className="flex justify-center gap-8 text-center">
           <div className="bg-surface rounded-lg p-6 min-w-[150px]">
-            <div className="text-4xl font-bold text-accent">{RANKING.length}</div>
+            <div className="text-4xl font-bold text-accent-ink">{RANKING.length}</div>
             <div className="text-muted">Active Members</div>
           </div>
           <div className="bg-surface rounded-lg p-6 min-w-[150px]">
@@ -54,7 +54,7 @@ export function Home() {
               );
             })}
           </div>
-          <a href="#/leaderboard" className="block mt-6 text-center text-accent hover:underline">
+          <a href="#/leaderboard" className="block mt-6 text-center text-accent-ink hover:underline">
             View Full Leaderboard →
           </a>
         </div>

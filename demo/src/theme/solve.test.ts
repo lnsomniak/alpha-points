@@ -9,7 +9,7 @@ import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone } from
 // Captured from the Nexus demo's own themeList(): what the portfolio sends when a theme is spread.
 const THEMES = nexusPalettes as { id: string; mode: ThemeMode; palette: Palette }[];
 
-const TEXT = ["--gain", "--loss", "--info", "--violet", "--gold", "--silver", "--bronze", ...FAMILIAS.map((f) => `--familia-${f.id}-text`)];
+const TEXT = ["--accent-ink", "--gain", "--loss", "--info", "--violet", "--gold", "--silver", "--bronze", ...FAMILIAS.map((f) => `--familia-${f.id}-text`)];
 const MARKS = [
   "--gain-mark",
   "--loss-mark",
@@ -55,6 +55,8 @@ describe("resolveTheme", () => {
 
   it.each(cases)("$name: badge text clears 4.5:1 on its own tint", ({ theme }) => {
     const vars = resolveTheme(theme);
+    const accentTint = mix(vars["--raised"]!, vars["--accent"]!, 0.2);
+    expect(wcagContrast(vars["--accent-ink"]!, accentTint), "--accent-ink on its tint").toBeGreaterThanOrEqual(TEXT_FLOOR);
     for (const name of ["gain", "loss", "info", "violet", "gold"]) {
       const tint = mix(vars["--raised"]!, vars[`--${name}-mark`]!, 0.2);
       expect(wcagContrast(vars[`--${name}`]!, tint), `--${name} on its tint`).toBeGreaterThanOrEqual(TEXT_FLOOR);
@@ -65,6 +67,20 @@ describe("resolveTheme", () => {
     const vars = resolveTheme(theme);
     expect(wcagContrast(vars["--on-accent"]!, vars["--accent"]!), "--on-accent").toBeGreaterThanOrEqual(TEXT_FLOOR);
     expect(wcagContrast(vars["--on-loss"]!, vars["--loss-mark"]!), "--on-loss").toBeGreaterThanOrEqual(TEXT_FLOOR);
+  });
+
+  it.each(cases)("$name: the streak tick clears 3:1 on its green square", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    expect(wcagContrast(vars["--on-gain-mark"]!, vars["--gain-mark"]!)).toBeGreaterThanOrEqual(MARK_FLOOR);
+  });
+
+  it("builds ALPFA's own light from the original: lightened navy stops, true gold as the fill", () => {
+    const vars = resolveTheme({ mode: "light", palette: null });
+    expect([vars["--grad-from"], vars["--grad-via"], vars["--grad-to"]]).toEqual(["#eeefff", "#eaf0ff", "#e7f1ff"]);
+    expect(vars["--ink"]).toBe("#1a1a2e");
+    expect(vars["--muted"]).toBe("#4a5565");
+    expect(vars["--accent"]).toBe("#ba8f01");
+    expect(vars["--accent-ink"]).not.toBe("#ba8f01");
   });
 
   it("uses the spread palette's six roles as given", () => {

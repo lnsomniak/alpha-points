@@ -10,6 +10,8 @@
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-gain-mark: var(--on-gain-mark);
   --color-nav: var(--nav);
   --color-footer: var(--footer);
   --color-gain: var(--gain);

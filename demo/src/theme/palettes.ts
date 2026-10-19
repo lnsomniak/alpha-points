@@ -13,12 +13,14 @@ export const ALPFA_DARK: Palette = {
 
 export const ALPFA_DARK_GRADIENT: Gradient = { from: "#1a1a2e", via: "#16213e", to: "#0f3460" };
 
-/** PLACEHOLDER: ALPFA's own light mode is designed with Sergio in a later step. */
+/** The templates' look mirrored: the navy stops lightened, white/5 cards and white/10 borders flipped, gray-400 to gray-600, HBSA gold kept. */
 export const ALPFA_LIGHT: Palette = {
-  background: "#f3f1ec",
-  surface: "#ffffff",
-  line: "#dcd8cf",
+  background: "#eaf0ff",
+  surface: "#f7f9ff",
+  line: "#ced3e3",
   ink: "#1a1a2e",
-  muted: "#5c6070",
-  accent: "#8a6a00",
+  muted: "#4a5565",
+  accent: "#ba8f01",
 };
+
+export const ALPFA_LIGHT_GRADIENT: Gradient = { from: "#eeefff", via: "#eaf0ff", to: "#e7f1ff" };

@@ -82,10 +82,10 @@ export function App() {
             )}
             {signedIn ? (
               <div className="flex gap-6 items-center">
-                <a href="#/leaderboard" aria-current={route === "leaderboard" ? "page" : undefined} className="hover:text-accent transition">
+                <a href="#/leaderboard" aria-current={route === "leaderboard" ? "page" : undefined} className="hover:text-accent-ink transition">
                   Leaderboard
                 </a>
-                <a href="#/dashboard" aria-current={route === "dashboard" ? "page" : undefined} className="hover:text-accent transition">
+                <a href="#/dashboard" aria-current={route === "dashboard" ? "page" : undefined} className="hover:text-accent-ink transition">
                   Dashboard
                 </a>
                 <span className="text-muted" aria-hidden="true">
