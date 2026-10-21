@@ -108,6 +108,26 @@ export function themeGradient(theme: ThemeState): Gradient {
   return theme.mode === "dark" ? ALPFA_DARK_GRADIENT : ALPFA_LIGHT_GRADIENT;
 }
 
+const GLOW_LIGHTNESS = 0.6;
+const GLOW_GAIN = 4;
+const GLOW_MAX_CHROMA = 0.16;
+
+/**
+ * The colours the portfolio glows in around ALPFA: each stop of the theme's sweep
+ * at a mid-tone, its own tint amplified. Neutral grounds stay neutral; the page's
+ * backdrop is untouched.
+ */
+export function themeGlow(theme: ThemeState): Gradient {
+  const lift = (hex: string): string => {
+    const base = toOklch(hex);
+    if (!base) throw new Error(`themeGlow: unreadable colour ${hex}`);
+    const c = Math.min(base.c * GLOW_GAIN, GLOW_MAX_CHROMA);
+    return formatHex(clampChroma({ mode: "oklch", l: GLOW_LIGHTNESS, c, h: base.h }, "oklch"));
+  };
+  const g = themeGradient(theme);
+  return { from: lift(g.from), via: lift(g.via), to: lift(g.to) };
+}
+
 export type ThemeVars = Record<string, string>;
 
 /** Every CSS variable the screens read, for one theme. Pure, so tests can run all 16 palettes. */

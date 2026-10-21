@@ -1,10 +1,10 @@
-import { converter, wcagContrast } from "culori";
+import { converter, differenceCiede2000, formatHex, interpolate, wcagContrast } from "culori";
 import { describe, expect, it } from "vitest";
 import type { Palette, ThemeMode } from "../host/theme";
 import { FAMILIAS } from "../data/seed";
 import nexusPalettes from "./nexusPalettes.fixture.json";
-import { ALPFA_DARK } from "./palettes";
-import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone, themeGradient } from "./solve";
+import { ALPFA_DARK, ALPFA_LIGHT } from "./palettes";
+import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone, themeGlow, themeGradient } from "./solve";
 
 // Captured from the Nexus demo's own themeList(): what the portfolio sends when a theme is spread.
 const THEMES = nexusPalettes as { id: string; mode: ThemeMode; palette: Palette }[];
@@ -136,5 +136,31 @@ describe("themeGradient", () => {
     const glow = themeGradient(theme);
     expect([glow.from, glow.via, glow.to]).toEqual([vars["--grad-from"], vars["--grad-via"], vars["--grad-to"]]);
     for (const stop of [glow.from, glow.via, glow.to]) expect(stop).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe("themeGlow", () => {
+  const oklch = converter("oklch");
+  const deltaE = differenceCiede2000();
+  // The portfolio draws the glow at 30% at most, behind the window on its own ground.
+  const atCap = (stop: string, ground: string) => formatHex(interpolate([ground, stop], "rgb")(0.3));
+  const stops = (g: { from: string; via: string; to: string }) => [g.from, g.via, g.to];
+  const groundOf = (theme: (typeof cases)[number]["theme"]) => theme.palette?.background ?? (theme.mode === "dark" ? ALPFA_DARK : ALPFA_LIGHT).background;
+
+  it.each(cases)("$name: three strict #rrggbb stops, each its sweep stop's hue at a mid-tone", ({ theme }) => {
+    const sweep = stops(themeGradient(theme));
+    stops(themeGlow(theme)).forEach((stop, i) => {
+      expect(stop).toMatch(/^#[0-9a-f]{6}$/);
+      const lifted = oklch(stop)!;
+      const source = oklch(sweep[i]!)!;
+      expect(lifted.l).toBeCloseTo(0.6, 1);
+      expect(lifted.c).toBeGreaterThanOrEqual(Math.min(source.c * 3.5, 0.15));
+      if (source.c >= 0.015) expect(Math.abs((((lifted.h! - source.h!) % 360) + 540) % 360 - 180)).toBeLessThan(12);
+    });
+  });
+
+  it.each(cases.filter((c) => c.theme.mode === "dark"))("$name: shows against its own dark ground at the portfolio's 30% cap", ({ theme }) => {
+    const ground = groundOf(theme);
+    for (const stop of stops(themeGlow(theme))) expect(deltaE(ground, atCap(stop, ground))).toBeGreaterThan(8);
   });
 });
