@@ -102,13 +102,19 @@ export function gradientFor(p: Palette): Gradient {
   return { from: mix(p.background, p.ink, 0.04), via: p.background, to: mix(p.background, partner, 0.22) };
 }
 
+/** The sweep a theme paints: ALPFA's own stops, or the one derived from a spread palette. */
+export function themeGradient(theme: ThemeState): Gradient {
+  if (theme.palette !== null) return gradientFor(theme.palette);
+  return theme.mode === "dark" ? ALPFA_DARK_GRADIENT : ALPFA_LIGHT_GRADIENT;
+}
+
 export type ThemeVars = Record<string, string>;
 
 /** Every CSS variable the screens read, for one theme. Pure, so tests can run all 16 palettes. */
 export function resolveTheme(theme: ThemeState): ThemeVars {
   const own = theme.palette === null;
   const p = theme.palette ?? (theme.mode === "dark" ? ALPFA_DARK : ALPFA_LIGHT);
-  const g = own ? (theme.mode === "dark" ? ALPFA_DARK_GRADIENT : ALPFA_LIGHT_GRADIENT) : gradientFor(p);
+  const g = themeGradient(theme);
   const raised = mix(p.surface, p.ink, 0.05);
   const raised2 = mix(p.surface, p.ink, 0.1);
   const grounds = [g.from, g.via, g.to, p.surface, raised, raised2];

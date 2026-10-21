@@ -1,3 +1,4 @@
+import type { Gradient } from "../theme/solve";
 import { isThemeMode, readPalette, type ThemeState } from "./theme";
 
 const PORTFOLIO = "sh-portfolio";
@@ -43,4 +44,13 @@ export function startBridge({ onTheme, onReset }: Handlers): () => void {
     window.parent.postMessage({ source: SELF, type: "ready" }, location.origin);
   }
   return () => window.removeEventListener("message", listener);
+}
+
+/**
+ * Tells the portfolio which colours ALPFA is showing, for its ambient glow. Sent
+ * after every paint in both modes; the portfolio alone decides whether it shows.
+ */
+export function sendAmbient(glow: Gradient, parent: Window = window.parent): void {
+  if (parent === window) return;
+  parent.postMessage({ source: SELF, type: "ambient", glow: { from: glow.from, via: glow.via, to: glow.to } }, location.origin);
 }

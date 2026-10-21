@@ -4,7 +4,7 @@ import type { Palette, ThemeMode } from "../host/theme";
 import { FAMILIAS } from "../data/seed";
 import nexusPalettes from "./nexusPalettes.fixture.json";
 import { ALPFA_DARK } from "./palettes";
-import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone } from "./solve";
+import { MARK_FLOOR, TEXT_FLOOR, mix, nexusSolve, resolveTheme, solveTone, themeGradient } from "./solve";
 
 // Captured from the Nexus demo's own themeList(): what the portfolio sends when a theme is spread.
 const THEMES = nexusPalettes as { id: string; mode: ThemeMode; palette: Palette }[];
@@ -127,5 +127,14 @@ describe("solveTone", () => {
     const onDark = solveTone("#5a4500", ["#000000"], TEXT_FLOOR);
     expect(wcagContrast(onLight, "#ffffff")).toBeGreaterThanOrEqual(TEXT_FLOOR);
     expect(wcagContrast(onDark, "#000000")).toBeGreaterThanOrEqual(TEXT_FLOOR);
+  });
+});
+
+describe("themeGradient", () => {
+  it.each(cases)("$name: is the sweep the page paints, three strict #rrggbb stops", ({ theme }) => {
+    const vars = resolveTheme(theme);
+    const glow = themeGradient(theme);
+    expect([glow.from, glow.via, glow.to]).toEqual([vars["--grad-from"], vars["--grad-via"], vars["--grad-to"]]);
+    for (const stop of [glow.from, glow.via, glow.to]) expect(stop).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

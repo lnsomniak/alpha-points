@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readParentMessage, startBridge } from "./bridge";
+import { readParentMessage, sendAmbient, startBridge } from "./bridge";
 import { readPalette } from "./theme";
 
 const parent = {} as Window;
@@ -125,5 +125,22 @@ describe("startBridge", () => {
     stop();
     expect(onReset).not.toHaveBeenCalled();
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe("sendAmbient", () => {
+  const glow = { from: "#1a1a2e", via: "#16213e", to: "#0f3460" };
+
+  it("posts the three stops to the embedding page on the same origin", () => {
+    const post = vi.fn();
+    sendAmbient({ ...glow, extra: "#000000" } as typeof glow, { postMessage: post } as unknown as Window);
+    expect(post).toHaveBeenCalledExactlyOnceWith({ source: "alpfa-demo", type: "ambient", glow }, location.origin);
+  });
+
+  it("posts nothing when the page is opened on its own", () => {
+    const post = vi.spyOn(window, "postMessage").mockImplementation(() => {});
+    sendAmbient(glow, window);
+    expect(post).not.toHaveBeenCalled();
+    post.mockRestore();
   });
 });

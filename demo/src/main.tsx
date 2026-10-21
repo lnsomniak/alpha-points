@@ -1,21 +1,26 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { startBridge } from "./host/bridge";
+import { sendAmbient, startBridge } from "./host/bridge";
 import { followOsWhileUnsaved, initialTheme, type ThemeState } from "./host/theme";
 import { applyTheme } from "./theme/apply";
+import { themeGradient } from "./theme/solve";
 import "./styles.css";
 
 const embedded = window.parent !== window;
 
+let shown: ThemeState = { mode: initialTheme(), palette: null };
+
 function paint(theme: ThemeState): void {
+  shown = theme;
   applyTheme(theme);
   document.documentElement.classList.add("themed");
+  sendAmbient(themeGradient(theme));
 }
 
 // First paint matches the saved theme. Embedded, the page stays hidden until the
 // portfolio's first theme arrives, or shows its own guess if none ever does.
-applyTheme({ mode: initialTheme(), palette: null });
+applyTheme(shown);
 if (!embedded) document.documentElement.classList.add("themed");
 const fallback = embedded ? window.setTimeout(() => document.documentElement.classList.add("themed"), 1500) : 0;
 
@@ -32,12 +37,16 @@ function Root() {
         setResets((n) => n + 1);
       },
     });
+    sendAmbient(themeGradient(shown));
     const stopOs = followOsWhileUnsaved((mode) => paint({ mode, palette: null }));
     return () => {
       stopBridge();
       stopOs();
     };
   }, []);
+  useEffect(() => {
+    if (resets > 0) sendAmbient(themeGradient(shown));
+  }, [resets]);
   return <App key={resets} />;
 }
 
