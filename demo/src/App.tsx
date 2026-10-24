@@ -44,7 +44,8 @@ export function App() {
       firstRender.current = false;
       return;
     }
-    mainRef.current?.focus({ preventScroll: true });
+    // Embedded, hasFocus() is false while the portfolio holds focus; taking it would cancel its hold-to-reset.
+    if (document.hasFocus()) mainRef.current?.focus({ preventScroll: true });
   }, [route, signedIn]);
 
   const signIn = useCallback(() => {

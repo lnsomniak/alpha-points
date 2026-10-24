@@ -40,6 +40,7 @@ afterEach(() => {
   host.remove();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("App sign-in", () => {
@@ -82,10 +83,33 @@ describe("App sign-in", () => {
   });
 
   it("puts the skip control first in tab order and moves focus into main on sign-in", () => {
+    vi.spyOn(document, "hasFocus").mockReturnValue(true);
     mount();
     const focusable = host.querySelectorAll<HTMLElement>("a[href], button, input, [tabindex='0']");
     expect(focusable[0]!.textContent).toBe("Skip to main content");
     runSequence();
+    expect(document.activeElement).toBe(host.querySelector("main"));
+  });
+
+  it("never takes focus from the portfolio: no focus move while the frame lacks it", () => {
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    mount();
+    runSequence();
+    expect(heading()).toContain("Welcome back, Daniela");
+    expect(document.activeElement).toBe(document.body);
+    act(() => {
+      location.hash = "#/leaderboard";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(heading()).not.toContain("Welcome back, Daniela");
+    expect(document.activeElement).toBe(document.body);
+
+    hasFocus.mockReturnValue(true);
+    act(() => {
+      location.hash = "#/dashboard";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
     expect(document.activeElement).toBe(host.querySelector("main"));
   });
 });
