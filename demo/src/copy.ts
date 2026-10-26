@@ -1,3 +1,5 @@
+import { readLang } from "./host/lang";
+
 /** Labels the original app never had. Sergio writes the final copy; `placeholder` marks each one still open. */
 interface Label {
   en: string;
@@ -18,4 +20,7 @@ export const COPY = {
   streakWeeks: label("Activity, last 16 weeks", "Actividad, últimas 16 semanas"),
 } as const;
 
-export const t = (key: keyof typeof COPY): string => COPY[key].en;
+/** Fixed for the life of the page, so one render never mixes languages. */
+export const LANG = readLang();
+
+export const t = (key: keyof typeof COPY): string => COPY[key][LANG];

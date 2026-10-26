@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { LANG } from "./copy";
 import { sendAmbient, startBridge } from "./host/bridge";
 import { followOsWhileUnsaved, initialTheme, type ThemeState } from "./host/theme";
 import { applyTheme } from "./theme/apply";
@@ -8,6 +9,7 @@ import { themeGlow } from "./theme/solve";
 import "./styles.css";
 
 const embedded = window.parent !== window;
+document.documentElement.lang = LANG;
 
 let shown: ThemeState = { mode: initialTheme(), palette: null };
 
