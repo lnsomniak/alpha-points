@@ -33,7 +33,7 @@ export function SignIn({ still, onSignedIn }: { still: boolean; onSignedIn: () =
 
   const onLogin = frame.stage === "login";
   useEffect(() => {
-    document.title = onLogin ? "Login | HBSA" : "Two-Factor Authentication | HBSA";
+    document.title = onLogin ? t("titleLogin") : t("titleDuo");
   }, [onLogin]);
 
   return frame.stage === "login" ? <Login frame={frame} onContinue={onSignedIn} /> : <Duo approved={frame.stage !== "duo-sent"} />;
@@ -47,14 +47,14 @@ function Login({ frame, onContinue }: { frame: Frame; onContinue: () => void }) 
           <span className="text-5xl" aria-hidden="true">
             🏎️
           </span>
-          <h1 className="text-2xl font-bold mt-4">Welcome Back, Racer</h1>
-          <p className="text-muted">Login to access your Alpfa Points dashboard</p>
+          <h1 className="text-2xl font-bold mt-4">{t("loginHeading")}</h1>
+          <p className="text-muted">{t("loginIntro")}</p>
         </div>
 
         <div className="space-y-5">
           <div>
             <label htmlFor="username" className="block text-sm font-medium mb-2">
-              Username
+              {t("loginUsername")}
             </label>
             <input
               type="text"
@@ -63,13 +63,13 @@ function Login({ frame, onContinue }: { frame: Frame; onContinue: () => void }) 
               autoComplete="off"
               aria-describedby="demo-note"
               value={USERNAME.slice(0, frame.typedUser)}
-              placeholder="Enter your username"
+              placeholder={t("loginUsernameHint")}
               className={field}
             />
           </div>
           <div>
             <label htmlFor="password" className="block text-sm font-medium mb-2">
-              Password
+              {t("loginPassword")}
             </label>
             <input
               type="password"
@@ -78,7 +78,7 @@ function Login({ frame, onContinue }: { frame: Frame; onContinue: () => void }) 
               autoComplete="off"
               aria-describedby="demo-note"
               value={"•".repeat(frame.typedMask)}
-              placeholder="Enter your password"
+              placeholder={t("loginPasswordHint")}
               className={field}
             />
           </div>
@@ -87,7 +87,7 @@ function Login({ frame, onContinue }: { frame: Frame; onContinue: () => void }) 
             onClick={onContinue}
             className={`w-full bg-accent text-on-accent py-3 rounded-lg font-bold transition ${frame.pressed ? "opacity-80 scale-[0.98]" : "hover:opacity-90"}`}
           >
-            <span aria-hidden="true">🏁 </span>Start Your Engine
+            <span aria-hidden="true">🏁 </span>{t("loginStart")}
           </button>
           <p id="demo-note" className="text-xs text-muted text-center">
             {t("demoNote")}
@@ -95,7 +95,7 @@ function Login({ frame, onContinue }: { frame: Frame; onContinue: () => void }) 
         </div>
 
         <div className="mt-6 pt-5 border-t border-line text-center text-sm text-muted">
-          <p>Not a member yet? Contact an HBSA officer to join!</p>
+          <p>{t("loginJoin")}</p>
         </div>
       </div>
     </div>
@@ -110,8 +110,8 @@ function Duo({ approved }: { approved: boolean }) {
           <span className="text-5xl" aria-hidden="true">
             🔐
           </span>
-          <h1 className="text-2xl font-bold mt-4">Two-Factor Authentication</h1>
-          <p className="text-muted mt-2">Verify your identity with Duo</p>
+          <h1 className="text-2xl font-bold mt-4">{t("duoHeading")}</h1>
+          <p className="text-muted mt-2">{t("duoIntro")}</p>
         </div>
         <div className="bg-raised border border-line rounded-lg p-6 text-center space-y-3">
           <div
