@@ -2,14 +2,15 @@
 interface Label {
   en: string;
   es: string;
-  placeholder: true;
+  placeholder?: true;
 }
 
 const label = (en: string, es: string): Label => ({ en, es, placeholder: true });
+const final = (en: string, es: string): Label => ({ en, es });
 
 export const COPY = {
   skipToContent: label("Skip to main content", "Saltar al contenido principal"),
-  demoNote: label("Demo: this fills itself in. Nothing is sent.", "Demo: se llena sola. No se envía nada."),
+  demoNote: final("Demo: This'll take care of itself", "Demo: No se preocupe, nada se manda."),
   duoSending: label("Sending a Duo Push to your phone…", "Enviando una notificación Duo a tu teléfono…"),
   duoApproved: label("Approved. Signing you in…", "Aprobado. Iniciando sesión…"),
   duoDevice: label("iPhone ending in ••42", "iPhone terminado en ••42"),
