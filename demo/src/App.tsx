@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { t } from "./copy";
+import { type CopyKey, t } from "./copy";
 import { VIEWER } from "./data/chapter";
 import { isStill, startsSignedIn } from "./signin/sequence";
 import { Dashboard } from "./screens/Dashboard";
@@ -10,11 +10,11 @@ import { Transactions } from "./screens/Transactions";
 
 type Route = "home" | "leaderboard" | "dashboard" | "transactions";
 
-const TITLES: Record<Route, string> = {
-  home: "Home",
-  leaderboard: "Leaderboard",
-  dashboard: "Dashboard",
-  transactions: "My Transactions",
+const TITLES: Record<Route, CopyKey> = {
+  home: "titleHome",
+  leaderboard: "titleLeaderboard",
+  dashboard: "titleDashboard",
+  transactions: "titleTransactions",
 };
 
 function routeFromHash(hash: string): Route {
@@ -38,7 +38,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (signedIn) document.title = `${TITLES[route]} | HBSA`;
+    if (signedIn) document.title = t(TITLES[route]);
     window.scrollTo(0, 0);
     if (firstRender.current) {
       firstRender.current = false;
@@ -63,7 +63,7 @@ export function App() {
       >
         {t("skipToContent")}
       </button>
-      <nav aria-label="Main" className="bg-nav backdrop-blur-sm border-b border-line">
+      <nav aria-label={t("navLabel")} className="bg-nav backdrop-blur-sm border-b border-line">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             {signedIn ? (
@@ -84,10 +84,10 @@ export function App() {
             {signedIn ? (
               <div className="flex gap-6 items-center">
                 <a href="#/leaderboard" aria-current={route === "leaderboard" ? "page" : undefined} className="hover:text-accent-ink transition">
-                  Leaderboard
+                  {t("navLeaderboard")}
                 </a>
                 <a href="#/dashboard" aria-current={route === "dashboard" ? "page" : undefined} className="hover:text-accent-ink transition">
-                  Dashboard
+                  {t("navDashboard")}
                 </a>
                 <span className="text-muted" aria-hidden="true">
                   |
@@ -98,11 +98,11 @@ export function App() {
                   onClick={() => setSignedIn(false)}
                   className="bg-loss-mark text-on-loss hover:opacity-90 px-4 py-2 rounded transition"
                 >
-                  Logout
+                  {t("navLogout")}
                 </button>
               </div>
             ) : (
-              <span className="bg-accent text-on-accent px-4 py-2 rounded font-semibold">Login</span>
+              <span className="bg-accent text-on-accent px-4 py-2 rounded font-semibold">{t("navLogin")}</span>
             )}
           </div>
         </div>

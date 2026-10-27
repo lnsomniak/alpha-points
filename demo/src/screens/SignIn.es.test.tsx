@@ -39,6 +39,8 @@ describe("sign-in in Spanish", () => {
     expect(host.querySelector("label[for=password]")?.textContent?.trim()).toBe("Contraseña");
     expect(host.querySelector<HTMLInputElement>("#username")?.placeholder).toBe("Escriba su usuario");
     expect(host.querySelector<HTMLInputElement>("#password")?.placeholder).toBe("Escriba su contraseña");
+    expect(host.querySelector("h1")?.textContent).toBe("¡Qué gusto verle otra vez, piloto!");
+    expect([...host.querySelectorAll("button")].some((b) => b.textContent === "🏁 Encienda el motor")).toBe(true);
     expect(text()).toContain("Inicie sesión para entrar a su panel de Alpfa Points");
     expect(text()).toContain("¡Contacte a la directiva de HBSA para unirse!");
     expect(text()).toContain("Demo: No se preocupe, nada se manda.");
