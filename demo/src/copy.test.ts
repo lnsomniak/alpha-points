@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COPY } from "./copy";
+import { COPY, PLURALS, fillText } from "./copy";
 
 describe("COPY", () => {
   it("gives every label words in both languages", () => {
@@ -17,8 +17,18 @@ describe("COPY", () => {
     expect(COPY.loginStart.es).toBe("Encienda el motor");
   });
 
-  it("marks every sign-in and shell label final", () => {
-    const open = Object.entries(COPY).filter(([, l]) => "placeholder" in l).map(([k]) => k);
-    expect(open).toEqual(["streakWeeks"]);
+  it("carries the count slot in every plural form", () => {
+    for (const lang of ["en", "es"] as const) {
+      expect(PLURALS.streakActive[lang].one).toContain("{n}");
+      expect(PLURALS.streakActive[lang].other).toContain("{n}");
+    }
+  });
+});
+
+describe("fillText", () => {
+  it("fills named slots anywhere in the template and leaves an unknown slot visible", () => {
+    expect(fillText("Faltan {n} pts", { n: 255 })).toBe("Faltan 255 pts");
+    expect(fillText("Rumbo a {emoji} {milestone}", { emoji: "🏆", milestone: "Leyenda" })).toBe("Rumbo a 🏆 Leyenda");
+    expect(fillText("{n} pts", {})).toBe("{n} pts");
   });
 });

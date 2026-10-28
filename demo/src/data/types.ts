@@ -17,6 +17,23 @@ export type RubricCategory =
   | "social"
   | "special";
 
+export type RubricId =
+  | "attendMeeting"
+  | "attendSpecial"
+  | "attendFamilia"
+  | "bringFriend"
+  | "askQuestion"
+  | "socialPost"
+  | "leadWorkshop"
+  | "committee"
+  | "mentor"
+  | "bonding"
+  | "tabling"
+  | "perfect"
+  | "officerRec";
+
+export type MilestoneId = "rookie" | "bronze" | "silver" | "gold" | "legend";
+
 export interface Familia {
   id: number;
   name: string;
@@ -46,8 +63,7 @@ export interface Transaction {
 }
 
 export interface RubricItem {
-  name: string;
-  description: string;
+  id: RubricId;
   points: number;
   category: RubricCategory;
   maxPerSemester: number | null;
@@ -56,7 +72,7 @@ export interface RubricItem {
 
 export interface Milestone {
   threshold: number;
-  name: string;
+  id: MilestoneId;
   emoji: string;
 }
 

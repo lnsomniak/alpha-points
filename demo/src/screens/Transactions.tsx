@@ -1,6 +1,7 @@
 import { VIEWER, memberById, pointsOf } from "../data/chapter";
 import { formatMonthDayYear } from "../data/dates";
-import { CATEGORY_LABEL, recentFirst } from "../data/derive";
+import { recentFirst } from "../data/derive";
+import { CATEGORIES, say } from "../copy";
 import { TRANSACTIONS } from "../data/transactions";
 import { categoryBadge } from "../ui";
 
@@ -36,7 +37,7 @@ export function Transactions() {
                   <td className="py-4">{txn.reason}</td>
                   <td className="py-4">
                     <span className={`px-2 py-1 rounded text-sm ${categoryBadge(txn.category, false)}`}>
-                      {CATEGORY_LABEL[txn.category]}
+                      {say(CATEGORIES[txn.category])}
                     </span>
                   </td>
                   <td className="py-4 text-muted">{addedBy ? addedBy.firstName || addedBy.username : "System"}</td>

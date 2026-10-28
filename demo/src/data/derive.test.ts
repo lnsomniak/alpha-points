@@ -87,15 +87,15 @@ describe("currentStreak", () => {
 describe("milestoneStatus", () => {
   it("reaches a milestone at exactly its threshold", () => {
     const s = milestoneStatus(200);
-    expect(s.current?.name).toBe("Gold");
-    expect(s.next?.name).toBe("Legend");
+    expect(s.current?.id).toBe("gold");
+    expect(s.next?.id).toBe("legend");
     expect(s.pointsToNext).toBe(300);
   });
 
   it("has no current milestone below 25", () => {
     const s = milestoneStatus(24);
     expect(s.current).toBeNull();
-    expect(s.next?.name).toBe("Rookie");
+    expect(s.next?.id).toBe("rookie");
     expect(s.pointsToNext).toBe(1);
   });
 
@@ -133,14 +133,8 @@ describe("widthRatio", () => {
 describe("rubricByCategory", () => {
   it("groups in category order, then by each item's order", () => {
     const groups = rubricByCategory(RUBRIC);
-    expect(groups.map(([label]) => label)).toEqual([
-      "📅 Attendance",
-      "⭐ Leadership",
-      "🙋 Participation",
-      "💬 Social",
-      "🎉 Special",
-    ]);
-    expect(groups[1]?.[1].map((i) => i.name)).toEqual(["Lead a Workshop", "Committee Work", "Mentor a Member"]);
+    expect(groups.map(([category]) => category)).toEqual(["attendance", "leadership", "participation", "social", "special"]);
+    expect(groups[1]?.[1].map((i) => i.id)).toEqual(["leadWorkshop", "committee", "mentor"]);
   });
 });
 

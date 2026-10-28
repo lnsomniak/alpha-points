@@ -13,19 +13,19 @@ export const FAMILIAS: Familia[] = [
 ];
 
 export const RUBRIC: RubricItem[] = [
-  { name: "Attend General Meeting", description: "Show up and sign in at GBMs", points: 10, category: "attendance", maxPerSemester: null, order: 0 },
-  { name: "Attend Special Event", description: "Career panels, workshops, etc.", points: 20, category: "attendance", maxPerSemester: null, order: 1 },
-  { name: "Attend Familia Event", description: "Familia dinners, study sessions", points: 15, category: "attendance", maxPerSemester: null, order: 2 },
-  { name: "Bring a Friend", description: "First-time guest at any event", points: 15, category: "participation", maxPerSemester: 5, order: 0 },
-  { name: "Ask a Question", description: "At panels or speaker events", points: 5, category: "participation", maxPerSemester: null, order: 1 },
-  { name: "Social Media Post", description: "Tag @HBSA in event posts", points: 5, category: "participation", maxPerSemester: 10, order: 2 },
-  { name: "Lead a Workshop", description: "Present or facilitate", points: 50, category: "leadership", maxPerSemester: 4, order: 0 },
-  { name: "Committee Work", description: "Active committee participation", points: 25, category: "leadership", maxPerSemester: null, order: 1 },
-  { name: "Mentor a Member", description: "Bigs mentoring Littles", points: 30, category: "leadership", maxPerSemester: null, order: 2 },
-  { name: "Familia Bonding", description: "Attend familia hangouts", points: 10, category: "social", maxPerSemester: null, order: 0 },
-  { name: "Help at Tabling", description: "Recruitment or info sessions", points: 20, category: "social", maxPerSemester: 8, order: 1 },
-  { name: "Perfect Attendance", description: "All GBMs in a month", points: 50, category: "special", maxPerSemester: 4, order: 0 },
-  { name: "Officer Recognition", description: "Above and beyond contribution", points: 100, category: "special", maxPerSemester: null, order: 1 },
+  { id: "attendMeeting", points: 10, category: "attendance", maxPerSemester: null, order: 0 },
+  { id: "attendSpecial", points: 20, category: "attendance", maxPerSemester: null, order: 1 },
+  { id: "attendFamilia", points: 15, category: "attendance", maxPerSemester: null, order: 2 },
+  { id: "bringFriend", points: 15, category: "participation", maxPerSemester: 5, order: 0 },
+  { id: "askQuestion", points: 5, category: "participation", maxPerSemester: null, order: 1 },
+  { id: "socialPost", points: 5, category: "participation", maxPerSemester: 10, order: 2 },
+  { id: "leadWorkshop", points: 50, category: "leadership", maxPerSemester: 4, order: 0 },
+  { id: "committee", points: 25, category: "leadership", maxPerSemester: null, order: 1 },
+  { id: "mentor", points: 30, category: "leadership", maxPerSemester: null, order: 2 },
+  { id: "bonding", points: 10, category: "social", maxPerSemester: null, order: 0 },
+  { id: "tabling", points: 20, category: "social", maxPerSemester: 8, order: 1 },
+  { id: "perfect", points: 50, category: "special", maxPerSemester: 4, order: 0 },
+  { id: "officerRec", points: 100, category: "special", maxPerSemester: null, order: 1 },
 ];
 
 export interface ChapterEvent {

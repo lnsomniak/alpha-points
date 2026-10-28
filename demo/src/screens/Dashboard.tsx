@@ -1,8 +1,6 @@
 import { FAMILIA_RANKINGS, TOTALS, VIEWER, memberById, pointsOf } from "../data/chapter";
 import { formatMonthDay, formatMonthDayYear } from "../data/dates";
 import {
-  CATEGORY_LABEL,
-  ROLE_LABEL,
   activityStreak,
   byPointsDesc,
   currentStreak,
@@ -15,8 +13,8 @@ import {
 } from "../data/derive";
 import { MEMBERS, RUBRIC, TODAY } from "../data/seed";
 import { TRANSACTIONS } from "../data/transactions";
-import { t } from "../copy";
-import { categoryBadge, familiaMark, familiaText, roleBadge } from "../ui";
+import { CATEGORIES, MILESTONES, ROLES, RUBRIC_GROUPS, RUBRIC_TEXT, say, t, template, tp } from "../copy";
+import { categoryBadge, familiaMark, familiaText, fill, roleBadge } from "../ui";
 
 export function Dashboard() {
   const user = VIEWER;
@@ -42,45 +40,43 @@ export function Dashboard() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">
-              Welcome back, <span className="text-accent-ink">{user.firstName || user.username}</span>! 🏎️
+              {fill(template("dashWelcome"), { name: <span className="text-accent-ink">{user.firstName || user.username}</span> })}
             </h1>
             {familia && (
               <p className="text-muted mt-1">
-                Racing for <span style={{ color: familiaText(familia.id) }}>{familia.name}</span>
+                {fill(template("dashRacingFor"), { familia: <span style={{ color: familiaText(familia.id) }}>{familia.name}</span> })}
               </p>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-muted">Role:</span>
+            <span className="text-muted">{t("dashRole")}</span>
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${roleBadge(user.role)}`}>
-              {ROLE_LABEL[user.role]}
+              {say(ROLES[user.role])}
             </span>
           </div>
         </div>
 
         <div className="bg-surface rounded-xl p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Activity Streak</h2>
+            <h2 className="text-lg font-semibold">{t("streakTitle")}</h2>
             <div className="flex items-center gap-4 text-sm">
-              <span className="text-muted">This Semester:</span>
+              <span className="text-muted">{t("streakSemester")}</span>
               {streak > 0 ? (
-                <span className="text-gain font-bold">
-                  🔥 {streak} week{streak !== 1 && "s"} active
-                </span>
+                <span className="text-gain font-bold">{tp("streakActive", streak)}</span>
               ) : (
-                <span className="text-warn">● Inactive this week</span>
+                <span className="text-warn">{t("streakInactive")}</span>
               )}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-muted">16 weeks ago</span>
+            <span className="text-xs text-muted">{t("streakStart")}</span>
             <div role="group" aria-label={t("streakWeeks")} className="flex gap-1 flex-1 justify-center">
               {streakData.map((week, i) => (
                 <div key={week.weekStart} className="relative group">
                   <div
                     tabIndex={0}
                     role="img"
-                    aria-label={`${formatMonthDay(week.weekStart)} - ${formatMonthDay(week.weekEnd)}: ${week.isActive ? `+${week.points} pts` : "No activity"}`}
+                    aria-label={`${formatMonthDay(week.weekStart)} - ${formatMonthDay(week.weekEnd)}: ${week.isActive ? t("weekPoints", { n: week.points }) : t("weekNone")}`}
                     className={`w-6 h-6 rounded flex items-center justify-center text-sm font-bold leading-none ${week.isActive ? "bg-gain-mark text-on-gain-mark" : "bg-line"} ${i === streakData.length - 1 && week.isActive ? "ring-2 ring-gain-mark" : ""}`}
                   >
                     {week.isActive && <span aria-hidden="true">✓</span>}
@@ -92,30 +88,30 @@ export function Dashboard() {
                     {formatMonthDay(week.weekStart)} - {formatMonthDay(week.weekEnd)}
                     <br />
                     {week.isActive ? (
-                      <span className="text-gain">+{week.points} pts</span>
+                      <span className="text-gain">{t("weekPoints", { n: week.points })}</span>
                     ) : (
-                      <span className="text-muted">No activity</span>
+                      <span className="text-muted">{t("weekNone")}</span>
                     )}
                   </div>
                 </div>
               ))}
             </div>
-            <span className="text-xs text-muted">Now</span>
+            <span className="text-xs text-muted">{t("streakNow")}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
             <div className="text-3xl font-bold text-accent-ink">{points}</div>
-            <div className="text-muted text-sm mt-1">Total Points</div>
+            <div className="text-muted text-sm mt-1">{t("statTotal")}</div>
           </div>
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
             <div className="text-3xl font-bold text-info">#{rank ?? "—"}</div>
-            <div className="text-muted text-sm mt-1">Your Rank</div>
+            <div className="text-muted text-sm mt-1">{t("statRank")}</div>
           </div>
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
             <div className="text-3xl">{current?.emoji ?? "🏁"}</div>
-            <div className="text-muted text-sm mt-1">{current?.name ?? "Getting Started"}</div>
+            <div className="text-muted text-sm mt-1">{current ? say(MILESTONES[current.id]) : t("milestoneNone")}</div>
           </div>
           <div className="bg-surface rounded-xl p-5 border border-line text-center">
             {familia ? (
@@ -123,12 +119,12 @@ export function Dashboard() {
                 <div className="text-3xl font-bold" style={{ color: familiaText(familia.id) }}>
                   {familia.totalPoints}
                 </div>
-                <div className="text-muted text-sm mt-1">Familia Points</div>
+                <div className="text-muted text-sm mt-1">{t("statFamilia")}</div>
               </>
             ) : (
               <>
                 <div className="text-3xl">—</div>
-                <div className="text-muted text-sm mt-1">No Familia</div>
+                <div className="text-muted text-sm mt-1">{t("statNoFamilia")}</div>
               </>
             )}
           </div>
@@ -137,10 +133,8 @@ export function Dashboard() {
         {next && (
           <div className="bg-surface rounded-xl p-5 border border-line">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-muted">
-                Progress to {next.emoji} {next.name}
-              </span>
-              <span className="text-accent-ink font-bold">{pointsToNext} pts to go</span>
+              <span className="text-muted">{t("progressTo", { emoji: next.emoji, milestone: say(MILESTONES[next.id]) })}</span>
+              <span className="text-accent-ink font-bold">{t("pointsToGo", { n: pointsToNext })}</span>
             </div>
             <div className="h-3 bg-line rounded-full overflow-hidden">
               <div
@@ -153,7 +147,7 @@ export function Dashboard() {
 
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-surface rounded-xl p-6 border border-line">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">📊 Activity History</h2>
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">{t("historyTitle")}</h2>
             <div className="space-y-3">
               {transactions.map((txn) => {
                 const addedBy = memberById(txn.addedById);
@@ -170,9 +164,9 @@ export function Dashboard() {
                         </div>
                         <div className="text-sm text-muted mt-1 flex items-center gap-2 flex-wrap">
                           <span className={`px-2 py-0.5 rounded text-xs ${categoryBadge(txn.category, true)}`}>
-                            {CATEGORY_LABEL[txn.category]}
+                            {say(CATEGORIES[txn.category])}
                           </span>
-                          {addedBy && <span>• Added by {addedBy.firstName || addedBy.username}</span>}
+                          {addedBy && <span>{t("addedBy", { name: addedBy.firstName || addedBy.username })}</span>}
                         </div>
                       </div>
                       <div className="text-xs text-muted ml-2">{formatMonthDay(txn.createdAt)}</div>
@@ -189,7 +183,7 @@ export function Dashboard() {
             </div>
             {transactions.length > 0 && (
               <a href="#/transactions" className="block mt-4 text-center text-accent-ink hover:underline text-sm">
-                View All Transactions →
+                {t("viewAll")}
               </a>
             )}
           </div>
@@ -200,7 +194,7 @@ export function Dashboard() {
                 <span className="w-4 h-4 rounded-full" style={{ backgroundColor: familiaMark(familia.id) }} />
                 {familia.name}
               </h2>
-              <p className="text-muted text-sm mb-4">Top performers in your Familia:</p>
+              <p className="text-muted text-sm mb-4">{t("familiaTop")}</p>
               <div className="space-y-2">
                 {familiaMembers.map((member, i) => {
                   const isYou = member.id === user.id;
@@ -212,7 +206,7 @@ export function Dashboard() {
                       <div className="flex items-center gap-3">
                         <span className="text-muted text-sm w-6">#{i + 1}</span>
                         <span className={`font-medium ${isYou ? "text-accent-ink" : ""}`}>
-                          {fullName(member)} {isYou && <span className="text-xs">(You)</span>}
+                          {fullName(member)} {isYou && <span className="text-xs">{t("you")}</span>}
                         </span>
                       </div>
                       <span className="font-bold">{pointsOf(member)}</span>
@@ -221,9 +215,9 @@ export function Dashboard() {
                 })}
               </div>
               <div className="mt-4 pt-4 border-t border-line text-center">
-                <span className="text-muted text-sm">Familia Total: </span>
+                <span className="text-muted text-sm">{t("familiaTotal")} </span>
                 <span className="font-bold text-lg" style={{ color: familiaText(familia.id) }}>
-                  {familia.totalPoints} pts
+                  {t("points", { n: familia.totalPoints })}
                 </span>
               </div>
             </div>
@@ -233,23 +227,23 @@ export function Dashboard() {
 
       <div className="lg:col-span-1">
         <div className="bg-surface rounded-xl p-6 border border-line sticky top-6">
-          <h2 className="text-lg font-semibold mb-4">🏆 Points Rubric</h2>
-          <p className="text-muted text-sm mb-4">Here's how you can earn points:</p>
+          <h2 className="text-lg font-semibold mb-4">{t("rubricTitle")}</h2>
+          <p className="text-muted text-sm mb-4">{t("rubricIntro")}</p>
           <div className="space-y-4">
             {rubricByCategory(RUBRIC).map(([category, items]) => (
               <div key={category}>
-                <h3 className="text-sm font-medium text-ink-soft mb-2">{category}</h3>
+                <h3 className="text-sm font-medium text-ink-soft mb-2">{say(RUBRIC_GROUPS[category])}</h3>
                 <div className="space-y-2">
                   {items.map((item) => (
                     <div
-                      key={item.name}
+                      key={item.id}
                       className="flex items-start justify-between gap-2 p-2 bg-raised rounded hover:bg-raised-2 transition"
                     >
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium">{item.name}</div>
-                        {item.description && <div className="text-xs text-muted mt-0.5">{item.description}</div>}
+                        <div className="text-sm font-medium">{say(RUBRIC_TEXT[item.id].name)}</div>
+                        <div className="text-xs text-muted mt-0.5">{say(RUBRIC_TEXT[item.id].description)}</div>
                         {item.maxPerSemester && (
-                          <div className="text-xs text-muted mt-0.5">Max {item.maxPerSemester}/semester</div>
+                          <div className="text-xs text-muted mt-0.5">{t("rubricMax", { n: item.maxPerSemester })}</div>
                         )}
                       </div>
                       <span className="text-gain font-bold text-sm whitespace-nowrap">+{item.points}</span>
@@ -260,7 +254,7 @@ export function Dashboard() {
             ))}
           </div>
           <div className="mt-6 pt-4 border-t border-line">
-            <div className="text-xs text-muted text-center">Questions? Ask your Big or an Officer!</div>
+            <div className="text-xs text-muted text-center">{t("rubricQuestions")}</div>
           </div>
         </div>
       </div>

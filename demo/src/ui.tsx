@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Role, TxnCategory } from "./data/types";
 
 export function medal(position: number): ReactNode {
@@ -46,6 +46,11 @@ const CATEGORY_BADGE: Partial<Record<TxnCategory, string>> = {
 export function categoryBadge(category: TxnCategory, withLeadership: boolean): string {
   if (withLeadership && category === "leadership") return "bg-gain-mark/20 text-gain";
   return CATEGORY_BADGE[category] ?? "bg-muted/20 text-muted";
+}
+
+/** Places elements into a template's `{slot}`s, so the translation keeps its own word order. */
+export function fill(template: string, slots: Record<string, ReactNode>): ReactNode {
+  return template.split(/\{(\w+)\}/).map((part, i) => <Fragment key={i}>{i % 2 === 1 ? (slots[part] ?? `{${part}}`) : part}</Fragment>);
 }
 
 export const familiaMark = (id: number): string => `var(--familia-${id}-mark)`;

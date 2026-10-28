@@ -4,46 +4,18 @@ import type {
   IsoDate,
   Member,
   Milestone,
-  Role,
   RubricCategory,
   RubricItem,
   Transaction,
-  TxnCategory,
   Week,
 } from "./types";
 
-export const ROLE_LABEL: Record<Role, string> = {
-  little: "Little",
-  big: "Big",
-  chair: "Chair",
-  officer: "Officer",
-  president: "President",
-  admin: "Admin",
-};
-
-export const CATEGORY_LABEL: Record<TxnCategory, string> = {
-  event: "Event Attendance",
-  familia: "Familia Activity",
-  leadership: "Leadership Bonus",
-  special: "Special Recognition",
-  adjustment: "Manual Adjustment",
-  penalty: "Penalty",
-};
-
-const RUBRIC_LABEL: Record<RubricCategory, string> = {
-  attendance: "📅 Attendance",
-  participation: "🙋 Participation",
-  leadership: "⭐ Leadership",
-  social: "💬 Social",
-  special: "🎉 Special",
-};
-
 const MILESTONES: Milestone[] = [
-  { threshold: 25, name: "Rookie", emoji: "🏁" },
-  { threshold: 50, name: "Bronze", emoji: "🥉" },
-  { threshold: 100, name: "Silver", emoji: "🥈" },
-  { threshold: 200, name: "Gold", emoji: "🥇" },
-  { threshold: 500, name: "Legend", emoji: "🏆" },
+  { threshold: 25, id: "rookie", emoji: "🏁" },
+  { threshold: 50, id: "bronze", emoji: "🥉" },
+  { threshold: 100, id: "silver", emoji: "🥈" },
+  { threshold: 200, id: "gold", emoji: "🥇" },
+  { threshold: 500, id: "legend", emoji: "🏆" },
 ];
 
 export function fullName(m: Member): string {
@@ -141,12 +113,9 @@ export function widthRatio(value: number, max: number): number {
   return Math.round((value / max) * 100);
 }
 
-export function rubricByCategory(items: readonly RubricItem[]): [string, RubricItem[]][] {
+export function rubricByCategory(items: readonly RubricItem[]): [RubricCategory, RubricItem[]][] {
   const sorted = [...items].sort((a, b) => (a.category < b.category ? -1 : a.category > b.category ? 1 : a.order - b.order));
-  const groups = new Map<string, RubricItem[]>();
-  for (const item of sorted) {
-    const label = RUBRIC_LABEL[item.category];
-    groups.set(label, [...(groups.get(label) ?? []), item]);
-  }
+  const groups = new Map<RubricCategory, RubricItem[]>();
+  for (const item of sorted) groups.set(item.category, [...(groups.get(item.category) ?? []), item]);
   return [...groups];
 }
