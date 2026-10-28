@@ -34,6 +34,20 @@ export type RubricId =
 
 export type MilestoneId = "rookie" | "bronze" | "silver" | "gold" | "legend";
 
+export type SpecialEventId = "welcome" | "career" | "olympics" | "resume" | "alumni";
+
+export type FamiliaEventId = "dinner" | "study";
+
+export type EventRef =
+  | { kind: "meeting"; n: number }
+  | { kind: "special"; id: SpecialEventId }
+  | { kind: "familia"; id: FamiliaEventId; familiaId: number };
+
+export type Reason =
+  | { kind: "attended"; event: EventRef }
+  | { kind: "familiaEvent"; id: FamiliaEventId }
+  | { kind: "friend" | "mentored" | "committee" | "noShow" | "ledWorkshop" };
+
 export interface Familia {
   id: number;
   name: string;
@@ -54,11 +68,11 @@ export interface Transaction {
   id: number;
   studentId: number;
   amount: number;
-  reason: string;
+  reason: Reason;
   category: TxnCategory;
   addedById: number | null;
   createdAt: IsoDate;
-  eventName: string;
+  event: EventRef | null;
   eventDate: IsoDate | null;
 }
 

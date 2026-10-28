@@ -7,7 +7,7 @@ import {
   VIEWER_USERNAME,
   type ChapterEvent,
 } from "./seed";
-import type { IsoDate, Member, Role, Transaction, TxnCategory } from "./types";
+import type { IsoDate, Member, Reason, Role, SpecialEventId, Transaction, TxnCategory } from "./types";
 
 function mulberry32(seed: number): () => number {
   let a = seed;
@@ -56,7 +56,7 @@ export function buildTransactions(): Transaction[] {
   const add = (
     student: Member,
     amount: number,
-    reason: string,
+    reason: Reason,
     category: TxnCategory,
     addedBy: Member | null,
     createdAt: IsoDate,
@@ -70,19 +70,20 @@ export function buildTransactions(): Transaction[] {
       category,
       addedById: addedBy?.id ?? null,
       createdAt,
-      eventName: event?.name ?? "",
+      event: event?.ref ?? null,
       eventDate: event?.date ?? null,
     });
   };
   const attend = (student: Member, e: ChapterEvent) =>
-    add(student, e.points, `Attended ${e.name}`, "event", awarder(officers, student), e.date, e);
+    add(student, e.points, { kind: "attended", event: e.ref }, "event", awarder(officers, student), e.date, e);
   const familiaEvent = (student: Member, i: 0 | 1) => {
     const fe = FAMILIA_EVENTS[i];
+    if (!fe) throw new Error(`seed: no familia event ${i}`);
     const familia = FAMILIAS.find((f) => f.id === student.familiaId);
     if (!familia) return;
-    const event = { name: `${familia.name} ${fe.label}`, date: fe.date, points: fe.points };
+    const event: ChapterEvent = { ref: { kind: "familia", id: fe.id, familiaId: familia.id }, date: fe.date, points: fe.points };
     const host = awarder(bigsOf(familia.id), student);
-    add(student, fe.points, `Attended Familia ${fe.label}`, "familia", host, fe.date, event);
+    add(student, fe.points, { kind: "familiaEvent", id: fe.id }, "familia", host, fe.date, event);
   };
 
   const meeting = (n: number): ChapterEvent => {
@@ -90,9 +91,9 @@ export function buildTransactions(): Transaction[] {
     if (!e) throw new Error(`seed: no General Meeting ${n}`);
     return e;
   };
-  const special = (name: string): ChapterEvent => {
-    const e = SPECIAL_EVENTS.find((x) => x.name === name);
-    if (!e) throw new Error(`seed: no event named ${name}`);
+  const special = (id: SpecialEventId): ChapterEvent => {
+    const e = SPECIAL_EVENTS.find((x) => x.ref.kind === "special" && x.ref.id === id);
+    if (!e) throw new Error(`seed: no event ${id}`);
     return e;
   };
 
@@ -100,15 +101,15 @@ export function buildTransactions(): Transaction[] {
     if (!m.isOfficialMember) continue;
 
     if (m.id === viewer.id) {
-      attend(m, special("Welcome Week Kickoff"));
+      attend(m, special("welcome"));
       for (const n of [1, 2, 3]) attend(m, meeting(n));
       familiaEvent(m, 0);
-      attend(m, special("Career Panel Night"));
+      attend(m, special("career"));
       for (const n of [5, 6]) attend(m, meeting(n));
-      attend(m, special("Familia Olympics"));
+      attend(m, special("olympics"));
       for (const n of [8, 9]) attend(m, meeting(n));
-      add(m, 15, "Brought a friend to meeting", "special", memberByUsername("sarellano"), "2026-03-24");
-      add(m, 30, "Mentored a Little", "leadership", president, "2026-03-27");
+      add(m, 15, { kind: "friend" }, "special", memberByUsername("sarellano"), "2026-03-24");
+      add(m, 30, { kind: "mentored" }, "leadership", president, "2026-03-27");
       for (const n of [10, 11]) attend(m, meeting(n));
       familiaEvent(m, 1);
       for (const n of [12, 13]) attend(m, meeting(n));
@@ -123,22 +124,22 @@ export function buildTransactions(): Transaction[] {
 
     if (m.role === "officer" || m.role === "chair" || m.role === "president") {
       for (const date of ["2026-02-20", "2026-04-17"]) {
-        if (rand() < p) add(m, 25, "Committee work", "leadership", awarder([president], m), date);
+        if (rand() < p) add(m, 25, { kind: "committee" }, "leadership", awarder([president], m), date);
       }
     }
     if (m.role === "big" && rand() < p) {
-      add(m, 30, "Mentored a Little", "leadership", president, "2026-03-27");
+      add(m, 30, { kind: "mentored" }, "leadership", president, "2026-03-27");
     }
     if (rand() < 0.3) {
-      add(m, 15, "Brought a friend to meeting", "special", awarder(bigsOf(m.familiaId), m), pick(GENERAL_MEETINGS).date);
+      add(m, 15, { kind: "friend" }, "special", awarder(bigsOf(m.familiaId), m), pick(GENERAL_MEETINGS).date);
     }
     if (rand() < 0.08) {
-      add(m, -5, "No-show after RSVP", "penalty", awarder(officers, m), special("Familia Olympics").date);
+      add(m, -5, { kind: "noShow" }, "penalty", awarder(officers, m), special("olympics").date);
     }
   }
 
   const leader = memberByUsername("cnavarro");
-  add(leader, 50, "Led the Resume Workshop", "leadership", president, special("Resume Workshop").date, special("Resume Workshop"));
+  add(leader, 50, { kind: "ledWorkshop" }, "leadership", president, special("resume").date, special("resume"));
 
   return txns;
 }

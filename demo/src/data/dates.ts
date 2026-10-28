@@ -1,7 +1,10 @@
+import { LANG } from "../copy";
 import type { IsoDate } from "./types";
 
 const DAY_MS = 86_400_000;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const LOCALE = LANG === "es" ? "es" : "en-US";
+const MONTH_DAY = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "2-digit", timeZone: "UTC" });
+const MONTH_DAY_YEAR = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" });
 
 function toUtc(iso: IsoDate): number {
   const [y, m, d] = iso.split("-").map(Number);
@@ -22,10 +25,9 @@ export function mondayOf(iso: IsoDate): IsoDate {
 }
 
 export function formatMonthDay(iso: IsoDate): string {
-  const d = new Date(toUtc(iso));
-  return `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, "0")}`;
+  return MONTH_DAY.format(toUtc(iso));
 }
 
 export function formatMonthDayYear(iso: IsoDate): string {
-  return `${formatMonthDay(iso)}, ${new Date(toUtc(iso)).getUTCFullYear()}`;
+  return MONTH_DAY_YEAR.format(toUtc(iso));
 }

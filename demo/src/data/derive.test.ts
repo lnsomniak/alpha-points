@@ -29,11 +29,11 @@ const txn = (studentId: number, amount: number, createdAt: string): Transaction 
   id: nextId++,
   studentId,
   amount,
-  reason: "r",
+  reason: { kind: "committee" },
   category: "event",
   addedById: null,
   createdAt,
-  eventName: "",
+  event: null,
   eventDate: null,
 });
 

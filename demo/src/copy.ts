@@ -1,5 +1,5 @@
 import { readLang } from "./host/lang";
-import type { MilestoneId, Role, RubricCategory, RubricId, TxnCategory } from "./data/types";
+import type { FamiliaEventId, MilestoneId, Reason, Role, RubricCategory, RubricId, SpecialEventId, TxnCategory } from "./data/types";
 
 /** The demo's words in both languages, as Sergio approved them. */
 interface Label {
@@ -68,6 +68,32 @@ export const COPY = {
   rubricIntro: final("Here's how you can earn points:", "Así puede ganar puntos:"),
   rubricMax: final("Max {n}/semester", "Máx. {n} por semestre"),
   rubricQuestions: final("Questions? Ask your Big or an Officer!", "¿Preguntas? ¡Consulte a su Big o a la directiva!"),
+
+  weekRange: final("{start} - {end}", "{start} - {end}"),
+  weekLabel: final("{start} - {end}: {status}", "{start} - {end}: {status}"),
+  eventChip: final("📅 {event} • {date}", "📅 {event} • {date}"),
+  reasonAttended: final("Attended {atEvent}", "Asistió {atEvent}"),
+
+  lbTitle: final("🏆 Leaderboard", "🏆 Clasificación"),
+  lbIndividual: final("Individual Rankings", "Clasificación individual"),
+  ptsUnit: final("pts", "pts"),
+  familiaRace: final("🏁 Familia Race", "🏁 Gran Premio de Familias"),
+
+  txTitle: final("📊 Transaction History", "📊 Mi historial de puntos"),
+  txBack: final("← Back to Dashboard", "← Volver al panel"),
+  txDate: final("Date", "Fecha"),
+  txReason: final("Reason", "Motivo"),
+  txCategory: final("Category", "Categoría"),
+  txAddedBy: final("Added By", "Registrado por"),
+  txPoints: final("Points", "Puntos"),
+  txSystem: final("System", "Sistema"),
+  txTotal: final("Total: {amount}", "Total: {amount}"),
+
+  homeTagline: final("Earn points. Compete with your Familia. Rise to the top.", "Sume puntos. Corra con su Familia. Suba al podio."),
+  homeMembers: final("Active Members", "Miembros activos"),
+  homeFamilias: final("Familias", "Familias"),
+  homeTop: final("🏆 Top Performers", "🏆 Los mejores"),
+  homeViewAll: final("View Full Leaderboard →", "Ver la clasificación completa →"),
 } as const;
 
 interface Plural {
@@ -77,6 +103,9 @@ interface Plural {
 
 export const PLURALS = {
   streakActive: { en: { one: "🔥 {n} week active", other: "🔥 {n} weeks active" }, es: { one: "🔥 {n} semana activa", other: "🔥 {n} semanas activas" } },
+  members: { en: { one: "{n} member", other: "{n} members" }, es: { one: "{n} miembro", other: "{n} miembros" } },
+  membersParen: { en: { one: "({n} member)", other: "({n} members)" }, es: { one: "({n} miembro)", other: "({n} miembros)" } },
+  pointsCount: { en: { one: "{n} point", other: "{n} points" }, es: { one: "{n} punto", other: "{n} puntos" } },
 } satisfies Record<string, Plural>;
 
 export const ROLES: Record<Role, Label> = {
@@ -133,6 +162,42 @@ export const RUBRIC_TEXT: Record<RubricId, { name: Label; description: Label }> 
 export const LANG = readLang();
 
 export type CopyKey = keyof typeof COPY;
+
+/** An event's name for its chip, and the form "Attended …" takes: Spanish carries the article ("a la", "al"). */
+interface EventWords {
+  name: Label;
+  at: Label;
+}
+
+const eventWords = (en: string, esName: string, esAt: string): EventWords => ({ name: final(en, esName), at: final(en, esAt) });
+
+export const MEETING_WORDS: EventWords = eventWords("General Meeting {n}", "Reunión General {n}", "a la Reunión General {n}");
+
+export const SPECIAL_WORDS: Record<SpecialEventId, EventWords> = {
+  welcome: eventWords("Welcome Week Kickoff", "Inicio de la Semana de Bienvenida", "al Inicio de la Semana de Bienvenida"),
+  career: eventWords("Career Panel Night", "Noche de Panel de Carreras", "a la Noche de Panel de Carreras"),
+  olympics: eventWords("Familia Olympics", "Olimpiadas de Familia", "a las Olimpiadas de Familia"),
+  resume: eventWords("Resume Workshop", "Taller de Currículum", "al Taller de Currículum"),
+  alumni: eventWords("Alumni Networking Night", "Noche de Networking con Exalumnos", "a la Noche de Networking con Exalumnos"),
+};
+
+export const FAMILIA_EVENT_NAMES: Record<FamiliaEventId, Label> = {
+  dinner: final("{familia} Dinner", "Cena de {familia}"),
+  study: final("{familia} Study Night", "Noche de estudio de {familia}"),
+};
+
+export const REASONS: Record<Exclude<Reason["kind"], "attended" | "familiaEvent">, Label> = {
+  friend: final("Brought a friend to meeting", "Trajo a alguien nuevo a la reunión"),
+  mentored: final("Mentored a Little", "Dio mentoría a un Little"),
+  committee: final("Committee work", "Trabajo en comité"),
+  noShow: final("No-show after RSVP", "No asistió tras confirmar"),
+  ledWorkshop: final("Led the Resume Workshop", "Dirigió el Taller de Currículum"),
+};
+
+export const FAMILIA_EVENT_REASONS: Record<FamiliaEventId, Label> = {
+  dinner: final("Attended Familia Dinner", "Asistió a la cena de Familia"),
+  study: final("Attended Familia Study Night", "Asistió a la noche de estudio de Familia"),
+};
 
 export type Vars = Record<string, string | number>;
 

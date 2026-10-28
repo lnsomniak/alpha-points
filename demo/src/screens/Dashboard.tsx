@@ -13,6 +13,7 @@ import {
 } from "../data/derive";
 import { MEMBERS, RUBRIC, TODAY } from "../data/seed";
 import { TRANSACTIONS } from "../data/transactions";
+import { eventName, reasonText } from "../activity";
 import { CATEGORIES, MILESTONES, ROLES, RUBRIC_GROUPS, RUBRIC_TEXT, say, t, template, tp } from "../copy";
 import { categoryBadge, familiaMark, familiaText, fill, roleBadge } from "../ui";
 
@@ -76,7 +77,11 @@ export function Dashboard() {
                   <div
                     tabIndex={0}
                     role="img"
-                    aria-label={`${formatMonthDay(week.weekStart)} - ${formatMonthDay(week.weekEnd)}: ${week.isActive ? t("weekPoints", { n: week.points }) : t("weekNone")}`}
+                    aria-label={t("weekLabel", {
+                      start: formatMonthDay(week.weekStart),
+                      end: formatMonthDay(week.weekEnd),
+                      status: week.isActive ? t("weekPoints", { n: week.points }) : t("weekNone"),
+                    })}
                     className={`w-6 h-6 rounded flex items-center justify-center text-sm font-bold leading-none ${week.isActive ? "bg-gain-mark text-on-gain-mark" : "bg-line"} ${i === streakData.length - 1 && week.isActive ? "ring-2 ring-gain-mark" : ""}`}
                   >
                     {week.isActive && <span aria-hidden="true">✓</span>}
@@ -85,7 +90,7 @@ export function Dashboard() {
                     aria-hidden="true"
                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-raised-2 border border-line rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-10"
                   >
-                    {formatMonthDay(week.weekStart)} - {formatMonthDay(week.weekEnd)}
+                    {t("weekRange", { start: formatMonthDay(week.weekStart), end: formatMonthDay(week.weekEnd) })}
                     <br />
                     {week.isActive ? (
                       <span className="text-gain">{t("weekPoints", { n: week.points })}</span>
@@ -160,7 +165,7 @@ export function Dashboard() {
                             {txn.amount > 0 && "+"}
                             {txn.amount}
                           </span>
-                          <span className="text-ink">{txn.reason}</span>
+                          <span className="text-ink">{reasonText(txn.reason)}</span>
                         </div>
                         <div className="text-sm text-muted mt-1 flex items-center gap-2 flex-wrap">
                           <span className={`px-2 py-0.5 rounded text-xs ${categoryBadge(txn.category, true)}`}>
@@ -171,10 +176,9 @@ export function Dashboard() {
                       </div>
                       <div className="text-xs text-muted ml-2">{formatMonthDay(txn.createdAt)}</div>
                     </div>
-                    {txn.eventName && (
+                    {txn.event && txn.eventDate && (
                       <div className="mt-2 p-2 bg-raised-2 rounded text-sm text-ink-soft border-l-2 border-info-mark">
-                        📅 {txn.eventName}
-                        {txn.eventDate && ` • ${formatMonthDayYear(txn.eventDate)}`}
+                        {t("eventChip", { event: eventName(txn.event), date: formatMonthDayYear(txn.eventDate) })}
                       </div>
                     )}
                   </div>

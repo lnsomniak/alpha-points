@@ -1,4 +1,4 @@
-import type { Familia, IsoDate, Member, Role, RubricItem } from "./types";
+import type { EventRef, Familia, FamiliaEventId, IsoDate, Member, Role, RubricItem, SpecialEventId } from "./types";
 
 // Every person here is invented. Nothing is read from the app's database.
 
@@ -29,7 +29,7 @@ export const RUBRIC: RubricItem[] = [
 ];
 
 export interface ChapterEvent {
-  name: string;
+  ref: EventRef;
   date: IsoDate;
   points: number;
 }
@@ -38,20 +38,22 @@ export const GENERAL_MEETINGS: ChapterEvent[] = [
   "2026-01-20", "2026-01-27", "2026-02-03", "2026-02-10", "2026-02-17", "2026-02-24",
   "2026-03-03", "2026-03-10", "2026-03-24", "2026-03-31", "2026-04-07", "2026-04-14",
   "2026-04-21",
-].map((date, i) => ({ name: `General Meeting ${i + 1}`, date, points: 10 }));
+].map((date, i) => ({ ref: { kind: "meeting", n: i + 1 }, date, points: 10 }));
+
+const special = (id: SpecialEventId, date: IsoDate, points: number): ChapterEvent => ({ ref: { kind: "special", id }, date, points });
 
 export const SPECIAL_EVENTS: ChapterEvent[] = [
-  { name: "Welcome Week Kickoff", date: "2026-01-15", points: 15 },
-  { name: "Career Panel Night", date: "2026-02-12", points: 20 },
-  { name: "Familia Olympics", date: "2026-02-28", points: 25 },
-  { name: "Resume Workshop", date: "2026-03-05", points: 20 },
-  { name: "Alumni Networking Night", date: "2026-04-02", points: 20 },
+  special("welcome", "2026-01-15", 15),
+  special("career", "2026-02-12", 20),
+  special("olympics", "2026-02-28", 25),
+  special("resume", "2026-03-05", 20),
+  special("alumni", "2026-04-02", 20),
 ];
 
-export const FAMILIA_EVENTS = [
-  { label: "Dinner", date: "2026-02-06", points: 15 },
-  { label: "Study Night", date: "2026-04-10", points: 15 },
-] as const;
+export const FAMILIA_EVENTS: readonly { id: FamiliaEventId; date: IsoDate; points: number }[] = [
+  { id: "dinner", date: "2026-02-06", points: 15 },
+  { id: "study", date: "2026-04-10", points: 15 },
+];
 
 type Row = [first: string, last: string, role: Role, familiaId: number | null, official?: false];
 

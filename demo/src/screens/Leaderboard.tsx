@@ -1,6 +1,7 @@
 import { FAMILIA_RANKINGS, RANKING, VIEWER, pointsOf } from "../data/chapter";
 import { fullName, widthRatio } from "../data/derive";
 import { FAMILIAS } from "../data/seed";
+import { t, tp } from "../copy";
 import { familiaMark, familiaText, medal, podiumBorder, pointsTone } from "../ui";
 
 export function Leaderboard() {
@@ -8,11 +9,11 @@ export function Leaderboard() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold mb-8">🏆 Leaderboard</h1>
+      <h1 className="text-3xl font-bold mb-8">{t("lbTitle")}</h1>
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 bg-surface rounded-xl p-6 border border-line">
-          <h2 className="text-xl font-bold mb-6">Individual Rankings</h2>
+          <h2 className="text-xl font-bold mb-6">{t("lbIndividual")}</h2>
           <div className="space-y-2">
             {RANKING.map((student, i) => {
               const position = i + 1;
@@ -27,7 +28,7 @@ export function Leaderboard() {
                     <span className="text-xl w-12 text-center font-bold">{medal(position)}</span>
                     <div>
                       <div className={`font-semibold ${isYou ? "text-accent-ink" : ""}`}>
-                        {fullName(student)} {isYou && <span className="text-sm">(You)</span>}
+                        {fullName(student)} {isYou && <span className="text-sm">{t("you")}</span>}
                       </div>
                       {familia && (
                         <div className="flex items-center gap-2 text-sm text-muted">
@@ -39,7 +40,7 @@ export function Leaderboard() {
                   </div>
                   <div className="text-right">
                     <span className={`text-xl font-bold ${pointsTone(pointsOf(student))}`}>{pointsOf(student)}</span>
-                    <span className="text-muted text-sm ml-1">pts</span>
+                    <span className="text-muted text-sm ml-1">{t("ptsUnit")}</span>
                   </div>
                 </div>
               );
@@ -48,7 +49,7 @@ export function Leaderboard() {
         </div>
 
         <div className="bg-surface rounded-xl p-6 border border-line h-fit">
-          <h2 className="text-xl font-bold mb-6">🏁 Familia Race</h2>
+          <h2 className="text-xl font-bold mb-6">{t("familiaRace")}</h2>
           <div className="space-y-6">
             {FAMILIA_RANKINGS.map((familia, i) => (
               <div key={familia.id} className={i === 0 ? "bg-raised-2 -mx-4 p-4 rounded-lg" : ""}>
@@ -60,7 +61,7 @@ export function Leaderboard() {
                         <span className="w-3 h-3 rounded-full" style={{ backgroundColor: familiaMark(familia.id) }} />
                         <span className="font-semibold">{familia.name}</span>
                       </div>
-                      <div className="text-sm text-muted">{familia.memberCount} members</div>
+                      <div className="text-sm text-muted">{tp("members", familia.memberCount)}</div>
                     </div>
                   </div>
                   <span className="text-xl font-bold" style={{ color: familiaText(familia.id) }}>
